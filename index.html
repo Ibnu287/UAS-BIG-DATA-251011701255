@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,643 +5,167 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="FashionVault - Discover your style with AI Personal Stylist.">
     <title>FashionVault | AI Fashion Assistant</title>
-
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
+        *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+        html{scroll-behavior:smooth}
+        body{background:#f8f7f4;color:#242424}
+        a{color:inherit;text-decoration:none}
+        header{background:#171717;color:white;padding:20px 7%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+        .logo{font-size:25px;font-weight:bold;letter-spacing:2px}
+        .logo span,footer span{color:#c9a878}
+        nav{display:flex;gap:25px;font-size:13px}
+        nav a:hover{color:#c9a878}
+        .hero{background:#242424;color:white;padding:90px 8%;display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:40px}
+        .hero small{color:#c9a878;letter-spacing:3px;font-weight:bold}
+        .hero h1{font-size:54px;line-height:1.15;margin:20px 0}
+        .hero h1 span{color:#c9a878}
+        .hero p{color:#d0d0d0;line-height:1.8;max-width:500px}
+        .hero-button{display:inline-block;background:#c9a878;color:#171717;padding:14px 24px;margin-top:28px;border-radius:4px;font-weight:bold}
+        .hero-button:hover{background:#e1c69d}
+        .hero-visual{min-height:300px;background:linear-gradient(145deg,#4b4238,#a58b6a,#252525);display:flex;justify-content:center;align-items:center;text-align:center;padding:30px;border:1px solid #79674f}
+        .hero-visual div{border:1px solid rgba(255,255,255,.5);padding:35px 20px;width:100%}
+        .hero-visual h2{font-size:32px;letter-spacing:4px}
+        .hero-visual p{margin:12px auto 0;font-size:12px;letter-spacing:2px}
+        section.content{padding:70px 8%}
+        .section-heading{text-align:center;margin-bottom:35px}
+        .section-heading small{color:#a27d4e;letter-spacing:2px;font-weight:bold}
+        .section-heading h2{font-size:30px;margin:12px 0}
+        .section-heading p{color:#777;font-size:14px}
+        .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+        .product-card{background:white;border:1px solid #eee;padding-bottom:20px;transition:.2s}
+        .product-card:hover{transform:translateY(-5px);box-shadow:0 10px 25px rgba(0,0,0,.07)}
+        .product-image{width:100%;height:220px;background:#e9e5de;overflow:hidden}
+        .product-image img{width:100%;height:100%;object-fit:cover;display:block}
+        .product-info{padding:18px}
+        .product-info small{color:#a27d4e;font-weight:bold;letter-spacing:1px}
+        .product-info h3{font-size:16px;margin:9px 0}
+        .product-info p{font-size:13px;color:#777;line-height:1.7}
+        .price{font-weight:bold;color:#242424!important;margin-top:10px}
+        .ai-section{background:#eeeae3}
+        .assistant{max-width:800px;margin:auto;background:white;padding:32px;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.05)}
+        .assistant h3{font-size:21px;margin-bottom:10px}
+        .assistant .description{color:#777;font-size:14px;line-height:1.7;margin-bottom:20px}
+        textarea{width:100%;min-height:135px;padding:16px;border:1px solid #ddd;border-radius:5px;resize:vertical;font-size:14px;outline:none}
+        textarea:focus{border-color:#a27d4e}
+        .send-button{width:100%;background:#242424;color:white;border:none;padding:15px;margin-top:15px;border-radius:5px;cursor:pointer;font-weight:bold;font-size:14px}
+        .send-button:hover{background:#a27d4e}
+        .send-button:disabled{opacity:.6;cursor:not-allowed}
+        .examples{margin-top:22px}
+        .examples p{color:#777;font-size:13px;margin-bottom:12px}
+        .example{display:inline-block;padding:9px 12px;margin:4px 3px 4px 0;background:#f3f0eb;color:#725b3e;border-radius:4px;font-size:12px;cursor:pointer}
+        .example:hover{background:#e5d9c7}
+        #message{margin-top:14px;color:#b13c3c;font-size:13px}
+        .result{display:none;margin-top:25px;padding:25px;background:#faf9f6;border:1px solid #e7dfd3;border-radius:5px}
+        .result h3{color:#8a693f;margin-bottom:15px}
+        #answer{overflow-wrap:anywhere;line-height:1.8;font-size:14px;color:#333}
+        #answer h2,#answer h3,#answer h4{color:#8a693f;margin:18px 0 8px}
+        #answer p{margin:0 0 12px}
+        #answer ul,#answer ol{margin:8px 0 14px 22px}
+        #answer li{margin-bottom:6px;padding-left:3px}
+        #answer strong{color:#242424}
+        #answer code{background:#eeeae3;padding:2px 5px;border-radius:3px}
+        .about{text-align:center;max-width:750px;margin:auto}
+        .about p{color:#777;line-height:1.9;font-size:14px}
+        footer{background:#171717;color:white;text-align:center;padding:35px 15px;font-size:12px;line-height:2}
+        @media(max-width:750px){
+            header{padding:18px 5%;flex-wrap:wrap;gap:15px}
+            nav{gap:14px;flex-wrap:wrap;font-size:12px}
+            .hero{grid-template-columns:1fr;padding:65px 7%}
+            .hero h1{font-size:39px}
+            .hero-visual{min-height:220px}
+            section.content{padding:55px 6%}
+            .product-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+            .product-image{height:145px}
+            .assistant{padding:22px}
         }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            background: #f8f7f4;
-            color: #242424;
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        header {
-            background: #171717;
-            color: white;
-            padding: 20px 7%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-
-        .logo {
-            font-size: 25px;
-            font-weight: bold;
-            letter-spacing: 2px;
-        }
-
-        .logo span {
-            color: #c9a878;
-        }
-
-        nav {
-            display: flex;
-            gap: 25px;
-            font-size: 13px;
-        }
-
-        nav a:hover {
-            color: #c9a878;
-        }
-
-        .hero {
-            background: #242424;
-            color: white;
-            padding: 90px 8%;
-            display: grid;
-            grid-template-columns: 1.2fr 0.8fr;
-            align-items: center;
-            gap: 40px;
-        }
-
-        .hero small {
-            color: #c9a878;
-            letter-spacing: 3px;
-            font-weight: bold;
-        }
-
-        .hero h1 {
-            font-size: 54px;
-            line-height: 1.15;
-            margin: 20px 0;
-        }
-
-        .hero h1 span {
-            color: #c9a878;
-        }
-
-        .hero p {
-            color: #d0d0d0;
-            line-height: 1.8;
-            max-width: 500px;
-        }
-
-        .hero-button {
-            display: inline-block;
-            background: #c9a878;
-            color: #171717;
-            padding: 14px 24px;
-            margin-top: 28px;
-            border-radius: 4px;
-            font-weight: bold;
-        }
-
-        .hero-button:hover {
-            background: #e1c69d;
-        }
-
-        .hero-visual {
-            min-height: 300px;
-            background: linear-gradient(145deg, #4b4238, #a58b6a, #252525);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 30px;
-            border: 1px solid #79674f;
-        }
-
-        .hero-visual div {
-            border: 1px solid rgba(255,255,255,.5);
-            padding: 35px 20px;
-            width: 100%;
-        }
-
-        .hero-visual h2 {
-            font-size: 32px;
-            letter-spacing: 4px;
-        }
-
-        .hero-visual p {
-            margin: 12px auto 0;
-            font-size: 12px;
-            letter-spacing: 2px;
-        }
-
-        section.content {
-            padding: 70px 8%;
-        }
-
-        .section-heading {
-            text-align: center;
-            margin-bottom: 35px;
-        }
-
-        .section-heading small {
-            color: #a27d4e;
-            letter-spacing: 2px;
-            font-weight: bold;
-        }
-
-        .section-heading h2 {
-            font-size: 30px;
-            margin: 12px 0;
-        }
-
-        .section-heading p {
-            color: #777;
-            font-size: 14px;
-        }
-
-        .product-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 22px;
-        }
-
-        .product-card {
-            background: white;
-            border: 1px solid #eee;
-            padding-bottom: 20px;
-            transition: .2s;
-        }
-
-        .product-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0,0,0,.07);
-        }
-
-        .product-image {
-            height: 190px;
-            background: #e9e5de;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: #78664f;
-            font-size: 38px;
-        }
-
-        .product-info {
-            padding: 18px;
-        }
-
-        .product-info small {
-            color: #a27d4e;
-            font-weight: bold;
-            letter-spacing: 1px;
-        }
-
-        .product-info h3 {
-            font-size: 16px;
-            margin: 9px 0;
-        }
-
-        .product-info p {
-            font-size: 13px;
-            color: #777;
-            line-height: 1.7;
-        }
-
-        .price {
-            font-weight: bold;
-            color: #242424 !important;
-            margin-top: 10px;
-        }
-
-        .ai-section {
-            background: #eeeae3;
-        }
-
-        .assistant {
-            max-width: 800px;
-            margin: auto;
-            background: white;
-            padding: 32px;
-            border-radius: 8px;
-            box-shadow: 0 8px 30px rgba(0,0,0,.05);
-        }
-
-        .assistant h3 {
-            font-size: 21px;
-            margin-bottom: 10px;
-        }
-
-        .assistant .description {
-            color: #777;
-            font-size: 14px;
-            line-height: 1.7;
-            margin-bottom: 20px;
-        }
-
-        textarea {
-            width: 100%;
-            min-height: 135px;
-            padding: 16px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            resize: vertical;
-            font-size: 14px;
-            outline: none;
-        }
-
-        textarea:focus {
-            border-color: #a27d4e;
-        }
-
-        .send-button {
-            width: 100%;
-            background: #242424;
-            color: white;
-            border: none;
-            padding: 15px;
-            margin-top: 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        .send-button:hover {
-            background: #a27d4e;
-        }
-
-        .send-button:disabled {
-            opacity: .6;
-            cursor: not-allowed;
-        }
-
-        .examples {
-            margin-top: 22px;
-        }
-
-        .examples p {
-            color: #777;
-            font-size: 13px;
-            margin-bottom: 12px;
-        }
-
-        .example {
-            display: inline-block;
-            padding: 9px 12px;
-            margin: 4px 3px 4px 0;
-            background: #f3f0eb;
-            color: #725b3e;
-            border-radius: 4px;
-            font-size: 12px;
-            cursor: pointer;
-        }
-
-        .example:hover {
-            background: #e5d9c7;
-        }
-
-        #message {
-            margin-top: 14px;
-            color: #b13c3c;
-            font-size: 13px;
-        }
-
-        .result {
-            display: none;
-            margin-top: 25px;
-            padding: 25px;
-            background: #faf9f6;
-            border: 1px solid #e7dfd3;
-            border-radius: 5px;
-        }
-
-        .result h3 {
-            color: #8a693f;
-            margin-bottom: 15px;
-        }
-
-        #answer {
-            overflow-wrap: anywhere;
-            line-height: 1.8;
-            font-size: 14px;
-            color: #333;
-        }
-
-        #answer h2, #answer h3, #answer h4 {
-            color: #8a693f;
-            margin: 18px 0 8px;
-        }
-
-        #answer p {
-            margin: 0 0 12px;
-        }
-
-        #answer ul, #answer ol {
-            margin: 8px 0 14px 22px;
-        }
-
-        #answer li {
-            margin-bottom: 6px;
-            padding-left: 3px;
-        }
-
-        #answer strong {
-            color: #242424;
-        }
-
-        #answer code {
-            background: #eeeae3;
-            padding: 2px 5px;
-            border-radius: 3px;
-        }
-
-        .about {
-            text-align: center;
-            max-width: 750px;
-            margin: auto;
-        }
-
-        .about p {
-            color: #777;
-            line-height: 1.9;
-            font-size: 14px;
-        }
-
-        footer {
-            background: #171717;
-            color: white;
-            text-align: center;
-            padding: 35px 15px;
-            font-size: 12px;
-            line-height: 2;
-        }
-
-        footer span {
-            color: #c9a878;
-        }
-
-        @media(max-width: 750px) {
-            header {
-                padding: 18px 5%;
-                flex-wrap: wrap;
-                gap: 15px;
-            }
-
-            nav {
-                gap: 14px;
-                flex-wrap: wrap;
-                font-size: 12px;
-            }
-
-            .hero {
-                grid-template-columns: 1fr;
-                padding: 65px 7%;
-            }
-
-            .hero h1 {
-                font-size: 39px;
-            }
-
-            .hero-visual {
-                min-height: 220px;
-            }
-
-            section.content {
-                padding: 55px 6%;
-            }
-
-            .product-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 12px;
-            }
-
-            .product-image {
-                height: 145px;
-            }
-
-            .assistant {
-                padding: 22px;
-            }
-        }
-
-        @media(max-width: 450px) {
-            .product-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .hero h1 {
-                font-size: 34px;
-            }
-
-            .logo {
-                font-size: 21px;
-            }
+        @media(max-width:450px){
+            .product-grid{grid-template-columns:1fr}
+            .hero h1{font-size:34px}
+            .logo{font-size:21px}
         }
     </style>
 </head>
-
 <body>
-
 <header>
     <a href="#" class="logo">FASHION<span>VAULT.</span></a>
-
     <nav>
-        <a href="#home">Home</a>
-        <a href="#collection">Collection</a>
-        <a href="#stylist">AI Stylist</a>
-        <a href="#about">About</a>
+        <a href="#home">Home</a><a href="#collection">Collection</a><a href="#stylist">AI Stylist</a><a href="#about">About</a>
     </nav>
 </header>
-
 <main>
-
     <section class="hero" id="home">
         <div>
             <small>DISCOVER YOUR STYLE</small>
-
             <h1>Wear Your Style.<br><span>Own Your Story.</span></h1>
-
-            <p>
-                Temukan gaya berpakaian yang mencerminkan kepribadianmu.
-                Jelajahi koleksi FashionVault dan dapatkan rekomendasi
-                outfit melalui teknologi AI Personal Stylist.
-            </p>
-
-            <a href="#stylist" class="hero-button">
-                Try AI Stylist →
-            </a>
+            <p>Temukan gaya berpakaian yang mencerminkan kepribadianmu. Jelajahi koleksi FashionVault dan dapatkan rekomendasi outfit melalui teknologi AI Personal Stylist.</p>
+            <a href="#stylist" class="hero-button">Try AI Stylist →</a>
         </div>
-
-        <div class="hero-visual">
-            <div>
-                <h2>FASHIONVAULT</h2>
-                <p>YOUR STYLE, YOUR IDENTITY</p>
-            </div>
-        </div>
+        <div class="hero-visual"><div><h2>FASHIONVAULT</h2><p>YOUR STYLE, YOUR IDENTITY</p></div></div>
     </section>
 
     <section class="content" id="collection">
         <div class="section-heading">
-            <small>OUR COLLECTION</small>
-            <h2>Explore The Collection</h2>
+            <small>OUR COLLECTION</small><h2>Explore The Collection</h2>
             <p>Pilihan fashion untuk melengkapi gaya sehari-harimu.</p>
         </div>
-
         <div class="product-grid">
-
             <article class="product-card">
-                <div class="product-image">01</div>
-                <div class="product-info">
-                    <small>DISCOVERY</small>
-                    <h3>Essential Oversized T-Shirt</h3>
-                    <p>Black · M, L, XL · Streetwear</p>
-                    <p class="price">Rp129.000</p>
-                </div>
+                <div class="product-image"><img src="images/discovery-black.jfif" alt="Discovery Black T-Shirt"></div>
+                <div class="product-info"><small>DISCOVERY</small><h3>Essential Oversized T-Shirt</h3><p>Black · M, L, XL · Streetwear</p><p class="price">Rp129.000</p></div>
             </article>
-
             <article class="product-card">
-                <div class="product-image">02</div>
-                <div class="product-info">
-                    <small>MLB</small>
-                    <h3>Classic Graphic T-Shirt</h3>
-                    <p>White · M, L, XL · Casual</p>
-                    <p class="price">Rp189.000</p>
-                </div>
+                <div class="product-image"><img src="images/mlb-white.jfif" alt="MLB White T-Shirt"></div>
+                <div class="product-info"><small>MLB</small><h3>Classic Graphic T-Shirt</h3><p>White · M, L, XL · Casual</p><p class="price">Rp189.000</p></div>
             </article>
-
             <article class="product-card">
-                <div class="product-image">03</div>
-                <div class="product-info">
-                    <small>KOLON LE COOK</small>
-                    <h3>Casual Outer Jacket</h3>
-                    <p>Navy · M, L, XL · Smart Casual</p>
-                    <p class="price">Rp279.000</p>
-                </div>
+                <div class="product-image"><img src="images/kolon-navy.jfif" alt="Kolon Navy Jacket"></div>
+                <div class="product-info"><small>KOLON LE COOK</small><h3>Casual Outer Jacket</h3><p>Navy · M, L, XL · Smart Casual</p><p class="price">Rp279.000</p></div>
             </article>
-
             <article class="product-card">
-                <div class="product-image">04</div>
-                <div class="product-info">
-                    <small>IAN</small>
-                    <h3>Minimalist Long Sleeve</h3>
-                    <p>Cream · S, M, L · Minimalist</p>
-                    <p class="price">Rp159.000</p>
-                </div>
+                <div class="product-image"><img src="images/ian-cream.jfif" alt="Ian Cream Long Sleeve"></div>
+                <div class="product-info"><small>IAN</small><h3>Minimalist Long Sleeve</h3><p>Cream · S, M, L · Minimalist</p><p class="price">Rp159.000</p></div>
             </article>
-
             <article class="product-card">
-                <div class="product-image">05</div>
-                <div class="product-info">
-                    <small>DISCOVERY</small>
-                    <h3>Relaxed Fit Trousers</h3>
-                    <p>Black · M, L, XL · Casual</p>
-                    <p class="price">Rp199.000</p>
-                </div>
+                <div class="product-image"><img src="images/discovery-trousers.jfif" alt="Discovery Black Trousers"></div>
+                <div class="product-info"><small>DISCOVERY</small><h3>Relaxed Fit Trousers</h3><p>Black · M, L, XL · Casual</p><p class="price">Rp199.000</p></div>
             </article>
-
             <article class="product-card">
-                <div class="product-image">06</div>
-                <div class="product-info">
-                    <small>MLB</small>
-                    <h3>Streetwear Cargo Pants</h3>
-                    <p>Olive · M, L, XL · Streetwear</p>
-                    <p class="price">Rp249.000</p>
-                </div>
+                <div class="product-image"><img src="images/mlb-cargo.jfif" alt="MLB Olive Cargo Pants"></div>
+                <div class="product-info"><small>MLB</small><h3>Streetwear Cargo Pants</h3><p>Olive · M, L, XL · Streetwear</p><p class="price">Rp249.000</p></div>
             </article>
-
         </div>
     </section>
 
     <section class="content ai-section" id="stylist">
         <div class="section-heading">
-            <small>POWERED BY ARTIFICIAL INTELLIGENCE</small>
-            <h2>Your Personal AI Stylist</h2>
-            <p>
-                Ceritakan kebutuhan fashion-mu dan biarkan AI
-                membantu menemukan gaya yang tepat.
-            </p>
+            <small>POWERED BY ARTIFICIAL INTELLIGENCE</small><h2>Your Personal AI Stylist</h2>
+            <p>Ceritakan kebutuhan fashion-mu dan biarkan AI membantu menemukan gaya yang tepat.</p>
         </div>
-
         <div class="assistant">
             <h3>FashionVault AI Assistant</h3>
-
-            <p class="description">
-                Tanyakan rekomendasi outfit berdasarkan acara, gaya,
-                warna, ukuran, atau budget yang kamu miliki.
-            </p>
-
-            <textarea
-                id="question"
-                placeholder="Contoh: Saya ingin outfit untuk kuliah, suka streetwear, dan budget Rp300.000."
-            ></textarea>
-
-            <button
-                class="send-button"
-                id="sendButton"
-                onclick="sendQuestion()"
-            >
-                Ask AI Stylist →
-            </button>
-
+            <p class="description">Tanyakan rekomendasi outfit berdasarkan acara, gaya, warna, ukuran, atau budget yang kamu miliki.</p>
+            <textarea id="question" placeholder="Contoh: Saya ingin outfit untuk kuliah, suka streetwear, dan budget Rp300.000."></textarea>
+            <button class="send-button" id="sendButton" onclick="sendQuestion()">Ask AI Stylist →</button>
             <p id="message"></p>
-
             <div class="examples">
                 <p>Try asking:</p>
-
-                <span class="example"
-                    onclick="setQuestion('Saya ingin outfit streetwear untuk kuliah dengan budget Rp300.000. Rekomendasikan produk FashionVault yang cocok.')">
-                    Outfit Kuliah
-                </span>
-
-                <span class="example"
-                    onclick="setQuestion('Saya ingin outfit untuk kencan dengan gaya smart casual. Apa rekomendasimu?')">
-                    Outfit Date
-                </span>
-
-                <span class="example"
-                    onclick="setQuestion('Warna pakaian apa yang cocok dipadukan dengan celana hitam?')">
-                    Color Matching
-                </span>
-
-                <span class="example"
-                    onclick="setQuestion('Saya memiliki tinggi 170 cm. Bagaimana cara memilih ukuran pakaian yang tepat?')">
-                    Size Advice
-                </span>
-
-                <span class="example"
-                    onclick="setQuestion('Bagaimana cara merawat kaos agar tidak cepat pudar dan melar?')">
-                    Clothing Care
-                </span>
+                <span class="example" onclick="setQuestion('Saya ingin outfit streetwear untuk kuliah dengan budget Rp300.000. Rekomendasikan produk FashionVault yang cocok.')">Outfit Kuliah</span>
+                <span class="example" onclick="setQuestion('Saya ingin outfit untuk kencan dengan gaya smart casual. Apa rekomendasimu?')">Outfit Date</span>
+                <span class="example" onclick="setQuestion('Warna pakaian apa yang cocok dipadukan dengan celana hitam?')">Color Matching</span>
+                <span class="example" onclick="setQuestion('Saya memiliki tinggi 170 cm. Bagaimana cara memilih ukuran pakaian yang tepat?')">Size Advice</span>
+                <span class="example" onclick="setQuestion('Bagaimana cara merawat kaos agar tidak cepat pudar dan melar?')">Clothing Care</span>
             </div>
-
-            <div class="result" id="result">
-                <h3>Fashion Recommendation</h3>
-                <div id="answer"></div>
-            </div>
+            <div class="result" id="result"><h3>Fashion Recommendation</h3><div id="answer"></div></div>
         </div>
     </section>
 
     <section class="content" id="about">
-        <div class="section-heading">
-            <small>ABOUT US</small>
-            <h2>More Than Just Fashion</h2>
-        </div>
-
+        <div class="section-heading"><small>ABOUT US</small><h2>More Than Just Fashion</h2></div>
         <div class="about">
-            <p>
-                FashionVault merupakan konsep platform fashion yang
-                menggabungkan koleksi pakaian dengan teknologi
-                Artificial Intelligence. Melalui fitur AI Personal Stylist,
-                pengguna dapat memperoleh inspirasi berpakaian,
-                rekomendasi produk, serta tips fashion yang disesuaikan
-                dengan kebutuhan dan preferensi masing-masing.
-            </p>
+            <p>FashionVault merupakan konsep platform fashion yang menggabungkan koleksi pakaian dengan teknologi Artificial Intelligence. Melalui fitur AI Personal Stylist, pengguna dapat memperoleh inspirasi berpakaian, rekomendasi produk, serta tips fashion yang disesuaikan dengan kebutuhan dan preferensi masing-masing.</p>
         </div>
     </section>
-
 </main>
-
 <footer>
     <h2>FASHION<span>VAULT.</span></h2>
     <p>Your Style, Your Identity.</p>
@@ -650,72 +173,46 @@
     <p>Dibuat oleh Ibnu Rafie Ahmad</p>
     <p>© 2026 FashionVault. All Rights Reserved.</p>
 </footer>
-
 <script>
-    // Mengamankan teks AI sebelum ditampilkan sebagai HTML.
     function escapeHTML(text) {
         return text.replace(/[&<>"']/g, function (character) {
-            const entities = {
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            };
+            const entities = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"};
             return entities[character];
         });
     }
 
-    // Mengubah Markdown sederhana dari AI menjadi tampilan yang rapi.
     function formatAnswer(text) {
         const lines = escapeHTML(String(text || "").replace(/\\([*_])/g, "$1")).split(/\r?\n/);
         let html = "";
         let listType = null;
-
         function closeList() {
             if (listType) {
                 html += listType === "ul" ? "</ul>" : "</ol>";
                 listType = null;
             }
         }
-
         for (const rawLine of lines) {
             const line = rawLine.trim();
-
-            if (!line) {
-                closeList();
-                continue;
-            }
-
+            if (!line) { closeList(); continue; }
             const heading = line.match(/^(#{1,4})\s+(.+)$/);
             const bullet = line.match(/^[-*]\s+(.+)$/);
             const numbered = line.match(/^\d+[.)]\s+(.+)$/);
-
             if (heading) {
                 closeList();
                 const level = Math.min(heading[1].length + 1, 4);
                 html += `<h${level}>${formatInline(heading[2])}</h${level}>`;
             } else if (bullet || numbered) {
                 const type = bullet ? "ul" : "ol";
-                if (listType !== type) {
-                    closeList();
-                    html += type === "ul" ? "<ul>" : "<ol>";
-                    listType = type;
-                }
+                if (listType !== type) { closeList(); html += type === "ul" ? "<ul>" : "<ol>"; listType = type; }
                 html += `<li>${formatInline((bullet || numbered)[1])}</li>`;
-            } else {
-                closeList();
-                html += `<p>${formatInline(line)}</p>`;
-            }
+            } else { closeList(); html += `<p>${formatInline(line)}</p>`; }
         }
-
         closeList();
         return html;
     }
 
     function formatInline(text) {
-        return text
-            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        return text.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
             .replace(/__(.+?)__/g, "<strong>$1</strong>")
             .replace(/\*(.+?)\*/g, "<em>$1</em>")
             .replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -723,9 +220,7 @@
 
     function setQuestion(text) {
         document.getElementById("question").value = text;
-        document.getElementById("stylist").scrollIntoView({
-            behavior: "smooth"
-        });
+        document.getElementById("stylist").scrollIntoView({behavior:"smooth"});
     }
 
     async function sendQuestion() {
@@ -736,8 +231,7 @@
         const answer = document.getElementById("answer");
 
         if (!question) {
-            message.textContent =
-                "Silakan tuliskan kebutuhan fashion-mu terlebih dahulu.";
+            message.textContent = "Silakan tuliskan kebutuhan fashion-mu terlebih dahulu.";
             return;
         }
 
@@ -749,30 +243,14 @@
         try {
             const response = await fetch("/api/chat", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    question: question
-                })
+                headers: {"Content-Type":"application/json"},
+                body: JSON.stringify({question:question})
             });
-
             const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.error || "Terjadi kesalahan saat menghubungi AI."
-                );
-            }
-
+            if (!response.ok) throw new Error(data.error || "Terjadi kesalahan saat menghubungi AI.");
             answer.innerHTML = formatAnswer(data.answer);
             result.style.display = "block";
-
-            result.scrollIntoView({
-                behavior: "smooth",
-                block: "nearest"
-            });
-
+            result.scrollIntoView({behavior:"smooth",block:"nearest"});
         } catch (error) {
             message.textContent = "Gagal: " + error.message;
         } finally {
@@ -781,6 +259,5 @@
         }
     }
 </script>
-
 </body>
 </html>
