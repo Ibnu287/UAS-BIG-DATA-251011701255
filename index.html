@@ -323,10 +323,38 @@
         }
 
         #answer {
-            white-space: pre-wrap;
             overflow-wrap: anywhere;
             line-height: 1.8;
             font-size: 14px;
+            color: #333;
+        }
+
+        #answer h2, #answer h3, #answer h4 {
+            color: #8a693f;
+            margin: 18px 0 8px;
+        }
+
+        #answer p {
+            margin: 0 0 12px;
+        }
+
+        #answer ul, #answer ol {
+            margin: 8px 0 14px 22px;
+        }
+
+        #answer li {
+            margin-bottom: 6px;
+            padding-left: 3px;
+        }
+
+        #answer strong {
+            color: #242424;
+        }
+
+        #answer code {
+            background: #eeeae3;
+            padding: 2px 5px;
+            border-radius: 3px;
         }
 
         .about {
@@ -624,6 +652,75 @@
 </footer>
 
 <script>
+    // Mengamankan teks AI sebelum ditampilkan sebagai HTML.
+    function escapeHTML(text) {
+        return text.replace(/[&<>"']/g, function (character) {
+            const entities = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            };
+            return entities[character];
+        });
+    }
+
+    // Mengubah Markdown sederhana dari AI menjadi tampilan yang rapi.
+    function formatAnswer(text) {
+        const lines = escapeHTML(String(text || "").replace(/\\([*_])/g, "$1")).split(/\r?\n/);
+        let html = "";
+        let listType = null;
+
+        function closeList() {
+            if (listType) {
+                html += listType === "ul" ? "</ul>" : "</ol>";
+                listType = null;
+            }
+        }
+
+        for (const rawLine of lines) {
+            const line = rawLine.trim();
+
+            if (!line) {
+                closeList();
+                continue;
+            }
+
+            const heading = line.match(/^(#{1,4})\s+(.+)$/);
+            const bullet = line.match(/^[-*]\s+(.+)$/);
+            const numbered = line.match(/^\d+[.)]\s+(.+)$/);
+
+            if (heading) {
+                closeList();
+                const level = Math.min(heading[1].length + 1, 4);
+                html += `<h${level}>${formatInline(heading[2])}</h${level}>`;
+            } else if (bullet || numbered) {
+                const type = bullet ? "ul" : "ol";
+                if (listType !== type) {
+                    closeList();
+                    html += type === "ul" ? "<ul>" : "<ol>";
+                    listType = type;
+                }
+                html += `<li>${formatInline((bullet || numbered)[1])}</li>`;
+            } else {
+                closeList();
+                html += `<p>${formatInline(line)}</p>`;
+            }
+        }
+
+        closeList();
+        return html;
+    }
+
+    function formatInline(text) {
+        return text
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/__(.+?)__/g, "<strong>$1</strong>")
+            .replace(/\*(.+?)\*/g, "<em>$1</em>")
+            .replace(/`([^`]+)`/g, "<code>$1</code>");
+    }
+
     function setQuestion(text) {
         document.getElementById("question").value = text;
         document.getElementById("stylist").scrollIntoView({
@@ -668,7 +765,7 @@
                 );
             }
 
-            answer.textContent = data.answer;
+            answer.innerHTML = formatAnswer(data.answer);
             result.style.display = "block";
 
             result.scrollIntoView({

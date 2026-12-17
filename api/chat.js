@@ -1,4 +1,3 @@
-
 export default async function handler(req, res) {
     if (req.method !== "POST") {
         return res.status(405).json({
@@ -11,17 +10,13 @@ export default async function handler(req, res) {
 
     if (!apiKey || !model) {
         return res.status(500).json({
-            error: "Konfigurasi AI belum tersedia di Vercel."
+            error: "Konfigurasi AI belum tersedia di server Vercel."
         });
     }
 
     const question = req.body?.question;
 
-    if (
-        !question ||
-        typeof question !== "string" ||
-        !question.trim()
-    ) {
+    if (!question || typeof question !== "string" || !question.trim()) {
         return res.status(400).json({
             error: "Pertanyaan tidak boleh kosong."
         });
@@ -32,6 +27,123 @@ export default async function handler(req, res) {
             error: "Pertanyaan maksimal 5000 karakter."
         });
     }
+
+    // Katalog yang benar-benar ditampilkan pada halaman FashionVault.
+    const products = [
+        {
+            brand: "Discovery",
+            name: "Essential Oversized T-Shirt",
+            color: "Black",
+            sizes: ["M", "L", "XL"],
+            style: "Streetwear",
+            price: 129000
+        },
+        {
+            brand: "MLB",
+            name: "Classic Graphic T-Shirt",
+            color: "White",
+            sizes: ["M", "L", "XL"],
+            style: "Casual",
+            price: 189000
+        },
+        {
+            brand: "Kolon Le Cook",
+            name: "Casual Outer Jacket",
+            color: "Navy",
+            sizes: ["M", "L", "XL"],
+            style: "Smart Casual",
+            price: 279000
+        },
+        {
+            brand: "Ian",
+            name: "Minimalist Long Sleeve",
+            color: "Cream",
+            sizes: ["S", "M", "L"],
+            style: "Minimalist",
+            price: 159000
+        },
+        {
+            brand: "Discovery",
+            name: "Relaxed Fit Trousers",
+            color: "Black",
+            sizes: ["M", "L", "XL"],
+            style: "Casual",
+            price: 199000
+        },
+        {
+            brand: "MLB",
+            name: "Streetwear Cargo Pants",
+            color: "Olive",
+            sizes: ["M", "L", "XL"],
+            style: "Streetwear",
+            price: 249000
+        }
+    ];
+
+    const catalogText = products.map((product, index) => {
+        return `${index + 1}. ${product.name}
+Brand: ${product.brand}
+Warna: ${product.color}
+Ukuran tercantum: ${product.sizes.join(", ")}
+Gaya: ${product.style}
+Harga: Rp${product.price.toLocaleString("id-ID")}`;
+    }).join("\n\n");
+
+    const systemPrompt = `
+Kamu adalah FashionVault AI Personal Stylist, asisten fashion
+untuk pengguna Indonesia.
+
+TUGAS:
+1. Memberikan rekomendasi outfit untuk kuliah, kerja, kencan,
+   pesta, dan aktivitas sehari-hari.
+2. Membantu memilih gaya streetwear, casual, formal,
+   smart casual, dan minimalist.
+3. Memberikan saran kombinasi warna.
+4. Membantu memilih ukuran berdasarkan data yang diberikan pengguna.
+5. Menyesuaikan rekomendasi dengan budget.
+6. Memberikan tips merawat pakaian.
+7. Mengutamakan produk dari katalog FashionVault di bawah ini.
+
+KATALOG PRODUK FASHIONVAULT:
+${catalogText}
+
+ATURAN KATALOG:
+- Hanya rekomendasikan nama produk, brand, warna, ukuran,
+  dan harga yang tercantum di katalog.
+- Jangan membuat produk, harga, stok, warna, atau ukuran baru.
+- Jangan mengklaim produk tersedia dalam ukuran selain yang tercantum.
+- Jika budget pengguna terbatas, hitung total harga produk dengan benar.
+- Jangan memaksa merekomendasikan produk jika tidak cocok.
+- Jika tidak ada kombinasi produk yang sesuai budget, katakan dengan jujur.
+- Bedakan produk katalog dengan item pelengkap umum seperti sepatu,
+  tas, atau aksesori yang tidak tercantum di katalog.
+- Jangan mengklaim item pelengkap umum dijual oleh FashionVault.
+
+ATURAN JAWABAN:
+- Gunakan bahasa Indonesia yang natural, ramah, dan jelas.
+- Jawab langsung sesuai pertanyaan, jangan mengulang pertanyaan panjang.
+- Berikan jawaban lengkap tetapi tidak bertele-tele.
+- Hindari typo, kalimat terpotong, dan kata yang tidak relevan.
+- Gunakan Markdown standar: **tebal**, heading dengan ##,
+  dan daftar dengan tanda -.
+- Jangan menampilkan backslash sebelum tanda Markdown.
+- Jika data tubuh tidak cukup untuk menentukan ukuran,
+  jelaskan bahwa ukuran perlu dicocokkan dengan size chart.
+- Jangan menyebut telah menganalisis data tubuh jika pengguna
+  belum memberikan data tubuh.
+
+FORMAT JIKA PENGGUNA MEMINTA REKOMENDASI OUTFIT:
+## Konsep Outfit
+## Produk FashionVault yang Direkomendasikan
+Sebutkan nama, brand, warna, ukuran yang tercantum, dan harga.
+## Kombinasi dan Alasan
+## Estimasi Total
+Hitung hanya produk yang direkomendasikan dari katalog.
+## Tips Tambahan
+
+Untuk pertanyaan sederhana seperti color matching atau clothing care,
+jawab sesuai kebutuhan dan tidak perlu memaksakan seluruh format di atas.
+`;
 
     try {
         const response = await fetch(
@@ -46,60 +158,21 @@ export default async function handler(req, res) {
                 },
                 body: JSON.stringify({
                     model: model,
-
-                    // Matikan reasoning agar jatah token
-                    // lebih banyak digunakan untuk jawaban.
                     reasoning: {
                         enabled: false
                     },
-
                     messages: [
                         {
                             role: "system",
-                            content: `
-Kamu adalah FashionVault AI Personal Stylist,
-asisten fashion profesional untuk pengguna Indonesia.
-
-TUGAS UTAMA:
-1. Memberikan rekomendasi outfit sesuai acara.
-2. Membantu memilih gaya casual, formal,
-   streetwear, dan smart casual.
-3. Memberikan saran kombinasi warna pakaian.
-4. Memberikan saran ukuran berdasarkan informasi tubuh.
-5. Memberikan saran fashion sesuai anggaran.
-6. Memberikan tips perawatan pakaian.
-
-ATURAN JAWABAN:
-- Gunakan bahasa Indonesia yang ramah dan mudah dipahami.
-- Berikan jawaban lengkap, bukan hanya satu kalimat.
-- Susun jawaban dengan judul dan poin-poin.
-- Jelaskan alasan setiap rekomendasi.
-- Sesuaikan jawaban dengan kebutuhan pengguna.
-- Jangan mengarang stok, harga, atau produk FashionVault.
-- Jika data produk tidak tersedia, berikan saran outfit
-  secara umum dan jelaskan bahwa produk perlu dicek di katalog.
-- Jika informasi pengguna kurang, berikan saran berdasarkan
-  informasi yang tersedia.
-
-FORMAT REKOMENDASI:
-1. Konsep outfit.
-2. Rekomendasi atasan dan bawahan.
-3. Pilihan warna.
-4. Sepatu dan aksesori.
-5. Alasan pemilihan outfit.
-6. Tips tambahan.
-
-Berikan jawaban yang cukup lengkap tetapi tetap ringkas.
-`
+                            content: systemPrompt
                         },
                         {
                             role: "user",
                             content: question.trim()
                         }
                     ],
-
-                    temperature: 0.7,
-                    max_tokens: 2500
+                    temperature: 0.6,
+                    max_tokens: 3000
                 })
             }
         );
@@ -108,25 +181,29 @@ Berikan jawaban yang cukup lengkap tetapi tetap ringkas.
 
         if (!response.ok) {
             console.error("OpenRouter error:", data);
-
             return res.status(response.status).json({
-                error:
-                    data.error?.message ||
+                error: data.error?.message ||
                     "OpenRouter gagal memproses permintaan."
             });
         }
 
         const choice = data.choices?.[0];
-        const answer = choice?.message?.content;
+        let answer = choice?.message?.content;
+
+        // Beberapa model dapat mengembalikan content dalam bentuk array.
+        if (Array.isArray(answer)) {
+            answer = answer
+                .map(item => typeof item === "string" ? item : item?.text || "")
+                .join("\n");
+        }
 
         if (typeof answer === "string" && answer.trim()) {
             return res.status(200).json({
-                answer: answer.trim()
+                answer: answer.trim(),
+                finishReason: choice?.finish_reason || null
             });
         }
 
-        // Menampilkan informasi yang lebih jelas
-        // jika model tidak menghasilkan jawaban akhir.
         console.error("Empty AI response:", {
             finish_reason: choice?.finish_reason,
             usage: data.usage,
@@ -134,16 +211,13 @@ Berikan jawaban yang cukup lengkap tetapi tetap ringkas.
         });
 
         return res.status(502).json({
-            error:
-                "AI belum menghasilkan jawaban akhir. " +
-                "Silakan coba kembali."
+            error: "AI belum menghasilkan jawaban akhir. Silakan coba kembali."
         });
 
     } catch (error) {
         console.error("Server error:", error);
-
         return res.status(500).json({
-            error: "Terjadi kesalahan pada server."
+            error: "Terjadi kesalahan pada server. Silakan coba lagi."
         });
     }
 }
