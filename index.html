@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyMate AI - Asisten Belajar</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f5fb;
+            color: #20243a;
+            min-height: 100vh;
+        }
+
+        header {
+            background: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e8e8ef;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            color: #6254d9;
+        }
+
+        .logo span {
+            color: #25243a;
+        }
+
+        .status {
+            color: #16834b;
+            background: #e7f8ee;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 55px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .intro h1 {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .intro h1 span {
+            color: #6254d9;
+        }
+
+        .intro p {
+            color: #77798a;
+            line-height: 1.7;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 8px 35px rgba(40, 40, 80, 0.06);
+        }
+
+        .panel h2 {
+            font-size: 19px;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #77798a;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 145px;
+            padding: 17px;
+            border: 1px solid #dedfea;
+            border-radius: 12px;
+            font-size: 15px;
+            resize: vertical;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #6254d9;
+        }
+
+        button {
+            background: #6254d9;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #5043bd;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .examples {
+            margin-top: 20px;
+        }
+
+        .examples p {
+            font-size: 13px;
+            color: #77798a;
+            margin-bottom: 10px;
+        }
+
+        .example {
+            display: inline-block;
+            padding: 9px 12px;
+            background: #f0efff;
+            color: #6254d9;
+            border-radius: 8px;
+            font-size: 12px;
+            margin: 4px;
+            cursor: pointer;
+        }
+
+        .result {
+            display: none;
+            background: white;
+            padding: 25px;
+            margin-top: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 35px rgba(40, 40, 80, 0.06);
+        }
+
+        .result h2 {
+            margin-bottom: 15px;
+            color: #6254d9;
+        }
+
+        #answer {
+            white-space: pre-wrap;
+            line-height: 1.8;
+            font-size: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        #message {
+            margin-top: 15px;
+            color: #c04444;
+            font-size: 14px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 15px;
+            color: #888;
+            font-size: 12px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            main {
+                margin-top: 35px;
+            }
+
+            .intro h1 {
+                font-size: 27px;
+            }
+
+            .panel {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">StudyMate<span> AI</span></div>
+    <div class="status">● AI Assistant</div>
+</header>
+
+<main>
+
+    <section class="intro">
+        <h1>Belajar Lebih Mudah dengan <span>AI</span></h1>
+        <p>
+            Asisten belajar pintar untuk membantu mahasiswa memahami,
+            merangkum, dan mempelajari berbagai materi perkuliahan.
+        </p>
+    </section>
+
+    <section class="panel">
+        <h2>Apa yang ingin kamu pelajari?</h2>
+
+        <p class="description">
+            Tuliskan pertanyaan atau materi yang ingin kamu pahami.
+        </p>
+
+        <textarea
+            id="question"
+            placeholder="Contoh: Jelaskan pengertian Big Data dengan bahasa sederhana..."
+        ></textarea>
+
+        <button id="sendButton" onclick="sendQuestion()">
+            Tanya StudyMate AI →
+        </button>
+
+        <p id="message"></p>
+
+        <div class="examples">
+            <p>Contoh pertanyaan:</p>
+
+            <span class="example"
+                onclick="setQuestion('Jelaskan pengertian Big Data dengan bahasa sederhana.')">
+                Pengertian Big Data
+            </span>
+
+            <span class="example"
+                onclick="setQuestion('Apa saja karakteristik utama Big Data? Berikan contohnya.')">
+                Karakteristik Big Data
+            </span>
+
+            <span class="example"
+                onclick="setQuestion('Jelaskan manfaat Artificial Intelligence dalam kehidupan sehari-hari.')">
+                Manfaat AI
+            </span>
+        </div>
+    </section>
+
+    <section class="result" id="result">
+        <h2>Jawaban StudyMate AI</h2>
+        <div id="answer"></div>
+    </section>
+
+</main>
+
+<footer>
+    StudyMate AI | Aplikasi UAS Pengantar Big Data<br>
+    Dibuat oleh Ibnu Rafie Ahmad
+</footer>
+
+<script>
+    function setQuestion(text) {
+        document.getElementById("question").value = text;
+    }
+
+    async function sendQuestion() {
+        const question = document.getElementById("question").value.trim();
+        const button = document.getElementById("sendButton");
+        const message = document.getElementById("message");
+        const result = document.getElementById("result");
+        const answer = document.getElementById("answer");
+
+        if (!question) {
+            message.textContent = "Silakan masukkan pertanyaan terlebih dahulu.";
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Sedang memproses...";
+        message.textContent = "";
+        result.style.display = "none";
+
+        try {
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    question: question
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Terjadi kesalahan.");
+            }
+
+            answer.textContent = data.answer;
+            result.style.display = "block";
+
+        } catch (error) {
+            message.textContent = "Gagal: " + error.message;
+        } finally {
+            button.disabled = false;
+            button.textContent = "Tanya StudyMate AI →";
+        }
+    }
+</script>
+
+</body>
+</html>
