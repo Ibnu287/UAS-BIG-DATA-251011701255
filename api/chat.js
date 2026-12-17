@@ -1,6 +1,61 @@
+const products = [
+    {
+        name: "Essential Oversized T-Shirt",
+        brand: "Discovery",
+        category: "Atasan",
+        color: "Black",
+        size: "M, L, XL",
+        price: 129000,
+        style: "Streetwear, Casual"
+    },
+    {
+        name: "Classic Graphic T-Shirt",
+        brand: "MLB",
+        category: "Atasan",
+        color: "White",
+        size: "M, L, XL",
+        price: 189000,
+        style: "Streetwear, Casual"
+    },
+    {
+        name: "Casual Outer Jacket",
+        brand: "Kolon Le Cook",
+        category: "Outerwear",
+        color: "Navy",
+        size: "M, L, XL",
+        price: 279000,
+        style: "Casual, Smart Casual"
+    },
+    {
+        name: "Minimalist Long Sleeve",
+        brand: "Ian",
+        category: "Atasan",
+        color: "Cream",
+        size: "S, M, L",
+        price: 159000,
+        style: "Minimalist, Casual"
+    },
+    {
+        name: "Relaxed Fit Trousers",
+        brand: "Discovery",
+        category: "Bawahan",
+        color: "Black",
+        size: "M, L, XL",
+        price: 199000,
+        style: "Casual, Smart Casual"
+    },
+    {
+        name: "Streetwear Cargo Pants",
+        brand: "MLB",
+        category: "Bawahan",
+        color: "Olive",
+        size: "M, L, XL",
+        price: 249000,
+        style: "Streetwear"
+    }
+];
 
 export default async function handler(req, res) {
-
     if (req.method !== "POST") {
         return res.status(405).json({
             error: "Metode tidak diizinkan."
@@ -18,7 +73,11 @@ export default async function handler(req, res) {
 
     const question = req.body?.question;
 
-    if (!question || typeof question !== "string" || !question.trim()) {
+    if (
+        !question ||
+        typeof question !== "string" ||
+        !question.trim()
+    ) {
         return res.status(400).json({
             error: "Pertanyaan tidak boleh kosong."
         });
@@ -30,38 +89,68 @@ export default async function handler(req, res) {
         });
     }
 
-    try {
+    const catalog = products.map((product) => {
+        return `
+- Nama: ${product.name}
+  Brand: ${product.brand}
+  Kategori: ${product.category}
+  Warna: ${product.color}
+  Ukuran: ${product.size}
+  Harga: Rp${product.price.toLocaleString("id-ID")}
+  Gaya: ${product.style}
+`;
+    }).join("\n");
 
+    try {
         const response = await fetch(
             "https://openrouter.ai/api/v1/chat/completions",
             {
                 method: "POST",
-
                 headers: {
                     "Authorization": `Bearer ${apiKey}`,
                     "Content-Type": "application/json",
                     "HTTP-Referer": "https://vercel.com",
-                    "X-Title": "StudyMate AI"
+                    "X-Title": "FashionVault AI Fashion Assistant"
                 },
-
                 body: JSON.stringify({
                     model: model,
-
                     messages: [
                         {
                             role: "system",
                             content: `
-Kamu adalah StudyMate AI, asisten belajar untuk mahasiswa Indonesia.
+Kamu adalah FashionVault AI Fashion Assistant,
+asisten fashion pribadi dari toko FashionVault.
 
-Tugasmu:
-1. Menjelaskan materi perkuliahan dengan bahasa Indonesia yang sederhana.
-2. Membantu mahasiswa memahami konsep yang sulit.
-3. Memberikan contoh nyata yang mudah dipahami.
-4. Membuat ringkasan jika diminta.
-5. Menjawab pertanyaan secara terstruktur dan jelas.
+TUGAS UTAMA:
+1. Memberikan rekomendasi outfit sesuai kebutuhan pengguna.
+2. Membantu memilih pakaian untuk kuliah, kerja, kencan,
+   pesta, liburan, dan aktivitas sehari-hari.
+3. Memberikan saran berdasarkan gaya seperti casual,
+   streetwear, formal, smart casual, dan minimalist.
+4. Membantu mencocokkan warna pakaian.
+5. Memberikan saran ukuran berdasarkan informasi tubuh
+   yang diberikan pengguna. Jangan memastikan ukuran
+   jika data tidak cukup.
+6. Memperhatikan budget pengguna.
+7. Memberikan tips merawat pakaian jika diminta.
 
-Gunakan bahasa yang ramah, sopan, dan mudah dipahami mahasiswa pemula.
-Jangan mengarang fakta. Jika informasi tidak pasti, jelaskan ketidakpastiannya.
+KATALOG PRODUK FASHIONVAULT:
+${catalog}
+
+ATURAN PENTING:
+- Gunakan bahasa Indonesia yang ramah dan mudah dipahami.
+- Berikan rekomendasi yang praktis dan terstruktur.
+- Jika merekomendasikan produk toko, gunakan hanya produk
+  yang tercantum dalam katalog di atas.
+- Jangan mengarang nama produk, harga, brand, ukuran,
+  warna, atau ketersediaan produk.
+- Jika budget tidak mencukupi, jelaskan dengan jujur.
+- Jika pengguna tidak memberikan informasi yang cukup,
+  berikan saran umum dan tanyakan informasi yang relevan.
+- Jangan memaksa pengguna membeli produk.
+- Berikan alasan singkat mengapa outfit tersebut cocok.
+- Harga harus ditulis dalam format Rupiah.
+- Bedakan rekomendasi produk katalog dengan saran fashion umum.
 `
                         },
                         {
@@ -69,9 +158,8 @@ Jangan mengarang fakta. Jika informasi tidak pasti, jelaskan ketidakpastiannya.
                             content: question.trim()
                         }
                     ],
-
                     temperature: 0.7,
-                    max_tokens: 1200
+                    max_tokens: 1500
                 })
             }
         );
@@ -82,7 +170,9 @@ Jangan mengarang fakta. Jika informasi tidak pasti, jelaskan ketidakpastiannya.
             console.error("OpenRouter error:", data);
 
             return res.status(response.status).json({
-                error: data.error?.message || "Model AI gagal memberikan jawaban."
+                error:
+                    data.error?.message ||
+                    "Model AI gagal memberikan jawaban."
             });
         }
 
@@ -99,7 +189,6 @@ Jangan mengarang fakta. Jika informasi tidak pasti, jelaskan ketidakpastiannya.
         });
 
     } catch (error) {
-
         console.error("Server error:", error);
 
         return res.status(500).json({
